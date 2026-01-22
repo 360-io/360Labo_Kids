@@ -1,0 +1,186 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { client } from "../../lib/microcms";
+import type { Blog } from "../../types/blog";
+import { Cloud, Calendar, Tag, ChevronLeft } from "lucide-react";
+import RichText from "../../components/blog/RichText.astro";
+
+export async function getStaticPaths() {
+    let posts: Blog[] = [];
+    try {
+        const response = await client.getAllContents({ endpoint: "blogs" });
+        posts = response as unknown as Blog[];
+    } catch (e) {
+        posts = [{ id: "1" } as Blog];
+    }
+    return posts.map((post) => ({
+        params: { blogId: post.id },
+    }));
+}
+
+const { blogId } = Astro.params;
+
+// Fetch Data & Fallback
+let blog: Blog | null = null;
+try {
+    const data = await client.getListDetail({
+        endpoint: "blogs",
+        contentId: blogId,
+    });
+    blog = data as unknown as Blog;
+} catch (e) {
+    // MOCK DATA for Simple Rich Text
+    const mockContent = `
+        <h2>☁️ 空の上のプログラミング教室へようこそ</h2>
+        <p>
+            今日は私たちの教室「Juno School」の様子をご紹介します。
+            ここでは、子供たちが自由に空を飛ぶ鳥のように、のびのびとプログラミングを学んでいます。
+        </p>
+        
+        <h3>🌱 初めてでも大丈夫</h3>
+        <p>
+            「難しそう…」と思うかもしれませんが、心配はいりません。
+            まずはブロック遊びのような感覚で、簡単なゲームを作ることから始めます。
+        </p>
+        <img src="https://placehold.co/800x450/4ECDC4/FFFFFF/png?text=Fun+Learning" alt="楽しく学ぶ様子" />
+        
+        <h3>🚀 夢を形にする力</h3>
+        <p>
+            自分で考えたキャラクターが動いたときの感動は、なにものにも代えがたい経験です。
+            論理的に考える力、問題を解決する力、そして何より「創造する楽しさ」を育みます。
+        </p>
+        <ul>
+            <li>ビジュアルプログラミング</li>
+            <li>ロボット制御</li>
+            <li>ゲーム開発</li>
+        </ul>
+        
+        <p>
+            さあ、一緒にデジタルの空へ飛び立ちましょう！
+        </p>
+    `;
+
+    blog = {
+        id: blogId,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        publishedAt: new Date().toISOString(),
+        revisedAt: new Date().toISOString(),
+        title: `【Mock】夢広がるプログラミングの世界 (${blogId})`,
+        category: { id: "1", name: "Report" },
+        content: mockContent,
+        eyecatch: {
+            url: "https://placehold.co/1200x630/87CEEB/FFFFFF/png?text=Sky+Blog",
+            width: 1200,
+            height: 630,
+        },
+    } as Blog;
+}
+---
+
+<Layout title={blog?.title || "Blog"}>
+    <div
+        class="pt-32 pb-32 container mx-auto px-4 md:px-6 relative z-10 min-h-screen"
+    >
+        <div class="max-w-4xl mx-auto">
+            <a
+                href="/"
+                class="inline-flex items-center gap-2 text-white font-bold mb-8 hover:text-accent transition-colors drop-shadow-md"
+            >
+                <ChevronLeft /> Back to Home
+            </a>
+
+            <!-- Cloud Container -->
+            <!-- Using a very large rounded value and white background to simulate a cloud -->
+            <article class="relative">
+                <!-- Decorative Cloud Blobs behind content -->
+                <div
+                    class="absolute -top-20 -left-20 w-64 h-64 bg-white/40 rounded-full blur-3xl -z-10 mix-blend-overlay animate-pulse"
+                >
+                </div>
+                <div
+                    class="absolute -bottom-20 -right-20 w-80 h-80 bg-white/30 rounded-full blur-3xl -z-10 mix-blend-overlay"
+                >
+                </div>
+
+                <!-- Main Content Cloud -->
+                <div
+                    class="bg-white/95 backdrop-blur-xl rounded-[3rem] md:rounded-[4rem] shadow-2xl overflow-hidden ring-4 ring-white/30"
+                >
+                    {/* Header Image Area */}
+                    {
+                        blog.eyecatch && (
+                            <div class="relative h-64 md:h-96 w-full">
+                                <img
+                                    src={blog.eyecatch.url}
+                                    alt={blog.title}
+                                    class="w-full h-full object-cover"
+                                />
+                                <div class="absolute inset-0 bg-gradient-to-t from-white/95 via-transparent to-transparent" />
+
+                                {/* Title overlaid on bottom of image for blending */}
+                                <div class="absolute bottom-0 left-0 w-full p-8 md:p-12 pb-4">
+                                    <div class="flex flex-wrap gap-4 mb-4">
+                                        <span class="bg-sky-100 text-sky-600 px-4 py-1 rounded-full text-sm font-bold flex items-center gap-2 shadow-sm">
+                                            <Tag size={16} />
+                                            {blog.category?.name}
+                                        </span>
+                                        <span class="bg-white/80 text-gray-500 px-4 py-1 rounded-full text-sm font-medium flex items-center gap-2 shadow-sm">
+                                            <Calendar size={16} />
+                                            {new Date(
+                                                blog.publishedAt,
+                                            ).toLocaleDateString()}
+                                        </span>
+                                    </div>
+                                    <h1 class="text-3xl md:text-5xl font-extrabold text-gray-800 leading-tight drop-shadow-sm">
+                                        {blog.title}
+                                    </h1>
+                                </div>
+                            </div>
+                        )
+                    }
+
+                    {
+                        !blog.eyecatch && (
+                            <div class="p-8 md:p-12 pb-0">
+                                <h1 class="text-3xl md:text-5xl font-extrabold text-gray-800 leading-tight mb-6">
+                                    {blog.title}
+                                </h1>
+                            </div>
+                        )
+                    }
+
+                    <!-- Content Body -->
+                    <div class="p-8 md:p-12 pt-4">
+                        <RichText content={blog.content} />
+                    </div>
+
+                    <!-- Footer Area inner cloud -->
+                    <div
+                        class="bg-sky-50 px-8 py-10 text-center relative overflow-hidden"
+                    >
+                        <div class="relative z-10">
+                            <p class="text-sky-800 font-bold mb-6">
+                                この記事をシェアする
+                            </p>
+                            <div class="flex justify-center gap-4">
+                                <button
+                                    class="w-12 h-12 rounded-full bg-white text-sky-500 flex items-center justify-center shadow-md font-bold hover:scale-110 transition-transform"
+                                    >X</button
+                                >
+                                <button
+                                    class="w-12 h-12 rounded-full bg-white text-blue-600 flex items-center justify-center shadow-md font-bold hover:scale-110 transition-transform"
+                                    >F</button
+                                >
+                                <button
+                                    class="w-12 h-12 rounded-full bg-white text-green-500 flex items-center justify-center shadow-md font-bold hover:scale-110 transition-transform"
+                                    >L</button
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</Layout>

@@ -1,0 +1,407 @@
+---
+import Layout from "../layouts/Layout.astro";
+import WavyDivider from "../components/ui/WavyDivider.astro";
+import HeroSlideshow from "../components/ui/HeroSlideshow.astro";
+import CategoryItem from "../components/ui/CategoryItem.astro";
+import {
+	Rocket,
+	Code,
+	Laptop,
+	Star,
+	Cloud,
+	Puzzle,
+	Gamepad2,
+	Bot,
+	Box,
+	Keyboard,
+} from "lucide-react";
+import { client } from "../lib/microcms";
+import type { MicroCMSImage, MicroCMSDate } from "microcms-js-sdk";
+
+// Animation settings
+// const heroTitleAnim = "animate-fade-in-up";
+
+// Types for MicroCMS
+interface Blog {
+	id: string;
+	createdAt: string;
+	updatedAt: string;
+	publishedAt: string;
+	revisedAt: string;
+	title: string;
+	content?: string; // Made optional as not always fetched
+	eyecatch?: MicroCMSImage;
+	category?: {
+		id: string;
+		name: string;
+	};
+}
+
+// Fetch Blog Data
+let posts: Blog[] = [];
+try {
+	const response = await client.get({
+		endpoint: "blogs",
+		queries: { limit: 6, fields: ["id", "title", "publishedAt", "eyecatch", "category"] },
+	});
+	posts = response.contents;
+} catch (error) {
+	console.error("MicroCMS Fetch Error:", error);
+    // Fallback/Placeholder if fetch fails or keys are missing
+    posts = [
+        { id: "1", title: "体験会にお越しください！", publishedAt: "2026-03-01", category: { id: "1", name: "Event" } } as Blog,
+        { id: "2", title: "新しいコースが始まります", publishedAt: "2026-02-28", category: { id: "2", name: "News" } } as Blog,
+        { id: "3", title: "生徒作品紹介：マインクラフト", publishedAt: "2026-02-20", category: { id: "3", name: "Showcase" } } as Blog,
+    ];
+}
+
+// Helper for date formatting
+const formatDate = (dateStr: string) => {
+    return new Date(dateStr).toLocaleDateString("ja-JP", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    });
+};
+---
+
+<Layout title="Kids Code Academy | 楽しく学ぶプログラミング教室">
+	<main class="overflow-hidden">
+		<!-- Hero Section -->
+		<section class="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden">
+			<div class="container mx-auto px-6 relative z-10">
+				<div class="flex flex-col md:flex-row items-center gap-12">
+					<div class="md:w-1/2 text-center md:text-left space-y-6">
+						<span
+							class="inline-block py-2 px-4 rounded-full bg-white/80 backdrop-blur-sm text-gray-900 font-bold tracking-wider text-sm transform hover:scale-105 transition-transform duration-300 border-2 border-gray-900 shadow-sm"
+						>
+							🐣 2026年度 新規生徒募集中！
+						</span>
+						<h1
+							class="text-4xl md:text-6xl font-extrabold text-white drop-shadow-lg leading-tight"
+						>
+							未来を創る<br />
+							<span
+								class="text-accent relative inline-block drop-shadow-md"
+							>
+								魔法の力
+								<svg
+									class="absolute -bottom-2 left-0 w-full h-3 text-white -z-10 opacity-60"
+									viewBox="0 0 100 10"
+									preserveAspectRatio="none"
+								>
+									<path
+										d="M0 5 Q 50 10 100 5"
+										stroke="currentColor"
+										stroke-width="8"
+										fill="none"></path>
+								</svg>
+							</span>
+							を手に入れよう！
+						</h1>
+						<p
+							class="text-lg text-white/95 font-bold drop-shadow-md"
+						>
+							ゲームを作ったり、ロボットを動かしたり。<br />
+							プログラミングで君だけの「すごい！」を見つけよう。
+						</p>
+						<div
+							class="pt-4 flex flex-col sm:flex-row gap-4 justify-center md:justify-start"
+						>
+							<a
+								href="#contact"
+								class="btn-bounce bg-white text-primary border-2 border-white px-8 py-4 rounded-full font-bold text-xl inline-flex items-center justify-center gap-2 shadow-lg"
+							>
+								<Rocket size={24} />
+								無料体験を予約する
+							</a>
+							<a
+								href="#about"
+								class="btn-bounce bg-transparent text-white border-2 border-white px-8 py-4 rounded-full font-bold text-xl inline-flex items-center justify-center backdrop-blur-sm hover:bg-white/20"
+							>
+								もっと詳しく見る
+							</a>
+						</div>
+					</div>
+					<div class="md:w-1/2 relative">
+						<div class="relative z-10">
+							<div class="relative z-10">
+								<HeroSlideshow />
+							</div>
+						</div>
+						<!-- Decorative blobs -->
+						<div
+							class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[110%] h-[110%] bg-white/20 rounded-full -z-10 blur-xl"
+						>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Category Menu Section -->
+		<section class="relative z-20 -mt-10 pb-12">
+			<div class="container mx-auto px-6">
+				<div
+					class="flex flex-wrap justify-center gap-4 sm:gap-8 md:gap-12 w-full max-w-5xl mx-auto"
+				>
+					<CategoryItem
+						title="ビジュアル言語"
+						icon={Puzzle}
+						color="#6BCB77"
+						delay={0.1}
+					/>
+					<CategoryItem
+						title="ゲーム制作"
+						icon={Gamepad2}
+						color="#4D96FF"
+						delay={0.2}
+					/>
+					<CategoryItem
+						title="ロボット"
+						icon={Bot}
+						color="#FF6B6B"
+						delay={0.3}
+					/>
+					<CategoryItem
+						title="マインクラフト"
+						icon={Box}
+						color="#4ECDC4"
+						delay={0.4}
+					/>
+					<CategoryItem
+						title="タイピング"
+						icon={Keyboard}
+						color="#FFD93D"
+						delay={0.5}
+					/>
+				</div>
+			</div>
+		</section>
+
+		<!-- Features Section -->
+		<section class="py-20 relative z-10">
+			<div class="container mx-auto px-6">
+				<div class="text-center mb-16 max-w-2xl mx-auto">
+					<h2
+						class="text-3xl md:text-4xl font-bold text-white mb-4 inline-flex items-center gap-2 drop-shadow-md"
+					>
+						<Star fill="#FFE66D" className="text-accent" />
+						Juno Schoolの特徴
+						<Star fill="#FFE66D" className="text-accent" />
+					</h2>
+					<p class="text-white font-medium drop-shadow-sm text-lg">
+						初めてでも大丈夫。優しくて楽しい先生たちと一緒に、<br
+							class="hidden md:inline"
+						/>
+						一歩ずつプログラミングの世界を冒険しよう！
+					</p>
+				</div>
+
+				<div class="grid md:grid-cols-3 gap-8">
+					{
+						[
+							{
+								icon: Code,
+								title: "ゲーム作りで学ぶ",
+								desc: "マインクラフトやスクラッチを使って、遊び感覚でプログラミングの基礎を身につけます。",
+								color: "bg-secondary",
+								shape: "64% 36% 29% 71% / 55% 58% 42% 45%",
+							},
+							{
+								icon: Laptop,
+								title: "最新の教材",
+								desc: "一人一台の専用PCとタブレットを完備。最新のテクノロジーに触れながら学べます。",
+								color: "bg-primary",
+								shape: "36% 64% 63% 37% / 39% 36% 64% 61%",
+							},
+							{
+								icon: Star, // Using Star from lucide
+								title: "発表会で自信をつける",
+								desc: "作った作品をみんなの前で発表。伝える力と自信を育みます。",
+								color: "bg-accent",
+								shape: "52% 48% 33% 67% / 64% 42% 58% 36%",
+							},
+						].map((feature) => (
+							<div
+								class="feature-card group bg-white/90 backdrop-blur-md p-8 border-2 border-white/50 hover:border-white transition-all duration-300 shadow-xl"
+								style={{ borderRadius: feature.shape }}
+							>
+								<div
+									class={`w-16 h-16 ${feature.color} rounded-2xl flex items-center justify-center text-white mb-6 transform group-hover:rotate-12 transition-transform duration-300 shadow-md`}
+								>
+									<feature.icon size={32} strokeWidth={2.5} />
+								</div>
+								<h3 class="text-xl font-bold text-gray-800 mb-3">
+									{feature.title}
+								</h3>
+								<p class="text-gray-600 leading-relaxed">
+									{feature.desc}
+								</p>
+							</div>
+						))
+					}
+				</div>
+			</div>
+		</section>
+
+		<!-- Blog Section -->
+		<section class="py-20 relative z-10">
+			<!-- Decorative background elements for blog -->
+			<div class="absolute top-0 right-0 w-full h-full overflow-hidden pointer-events-none -z-10">
+				<div class="absolute top-1/4 right-10 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
+				<div class="absolute bottom-1/4 left-10 w-96 h-96 bg-accent/20 rounded-full blur-3xl"></div>
+			</div>
+
+			<div class="container mx-auto px-6">
+				<div class="text-center mb-16">
+					<h2 class="text-3xl md:text-4xl font-bold text-white mb-4 inline-flex items-center gap-2 drop-shadow-md">
+						<Cloud fill="#fff" className="text-white" />
+						Juno Blog
+						<Cloud fill="#fff" className="text-white" />
+					</h2>
+					<p class="text-white font-medium drop-shadow-sm text-lg">
+						教室の様子や、イベント情報をお届けします。
+					</p>
+				</div>
+
+				<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+					{
+						posts.map((post, index) => (
+							<article 
+								class={`blog-card group relative bg-white/90 backdrop-blur-md overflow-hidden hover:z-10 transition-all duration-300 hover:scale-105 shadow-lg aspect-square rounded-[2rem] flex flex-col`}
+							>
+								<div class="relative h-1/2 overflow-hidden shrink-0">
+                                    {post.eyecatch ? (
+									    <img 
+										    src={post.eyecatch.url} 
+										    alt={post.title} 
+										    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+									    />
+                                    ) : (
+                                        <div class="w-full h-full bg-blue-100 flex items-center justify-center text-blue-300">
+                                            <Cloud size={48} />
+                                        </div>
+                                    )}
+									<div class="absolute top-4 left-4">
+										<span class="text-xs font-bold text-white px-3 py-1 rounded-full shadow-sm bg-primary">
+											{post.category?.name || "News"}
+										</span>
+									</div>
+								</div>
+								<div class="p-6 flex flex-col flex-grow">
+									<time class="text-sm text-gray-400 font-medium block mb-2">{formatDate(post.publishedAt)}</time>
+									<h3 class="text-lg font-bold text-gray-800 leading-snug group-hover:text-primary transition-colors line-clamp-3">
+										{post.title}
+									</h3>
+                                    <div class="mt-auto pt-4 flex justify-end">
+                                        <span class="text-primary text-sm font-bold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            Read More ->
+                                        </span>
+                                    </div>
+								</div>
+							</article>
+						))
+					}
+				</div>
+			</div>
+		</section>
+
+	<!-- CTA Section (Ocean Footer) -->
+	<section class="py-32 relative overflow-hidden z-10">
+		<!-- Ocean Waves / Bubbles -->
+		<div
+			class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none"
+		>
+			<div
+				class="absolute w-64 h-64 bg-white/10 rounded-full top-10 left-10 animate-float"
+				style="animation-duration: 6s;"
+			>
+			</div>
+			<div
+				class="absolute w-32 h-32 bg-white/10 rounded-full bottom-20 right-20 animate-float"
+				style="animation-duration: 8s;"
+			>
+			</div>
+			<div
+				class="absolute w-48 h-48 bg-white/5 rounded-full top-1/2 left-1/2 animate-float"
+				style="animation-duration: 10s;"
+			>
+			</div>
+		</div>
+
+		<div class="container mx-auto px-6 text-center relative z-10">
+			<h2
+				class="text-3xl md:text-5xl font-extrabold text-white mb-8 drop-shadow-sm"
+			>
+				まずは無料体験に参加しよう！
+			</h2>
+			<p class="text-xl text-white/90 mb-10 font-bold drop-shadow-sm">
+				必要なのは「楽しむ心」だけ。<br />
+				手ぶらで遊びに来てください。
+			</p>
+			<button
+				class="btn-bounce bg-white text-ocean border-b-4 border-white/50 hover:border-white px-10 py-5 rounded-full font-bold text-2xl transition-all shadow-lg text-primary"
+			>
+				申し込む (1分で完了)
+			</button>
+		</div>
+	</section>
+</Layout>
+
+<script>
+	import { gsap } from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	document.addEventListener("astro:page-load", () => {
+		// 1. Hover Bounce Effect
+		const bounceBtns = document.querySelectorAll(".btn-bounce");
+		bounceBtns.forEach((btn) => {
+			btn.addEventListener("mouseenter", () => {
+				gsap.to(btn, {
+					scale: 1.05,
+					duration: 0.5,
+					ease: "elastic.out(1, 0.5)",
+				});
+			});
+			btn.addEventListener("mouseleave", () => {
+				gsap.to(btn, {
+					scale: 1,
+					duration: 0.3,
+					ease: "power2.out",
+				});
+			});
+		});
+
+		// 2. Feature Cards Entrance
+		gsap.from(".feature-card", {
+			scrollTrigger: {
+				trigger: ".feature-card",
+				start: "top 80%",
+			},
+			y: 50,
+			opacity: 0,
+			duration: 0.8,
+			stagger: 0.2,
+			ease: "back.out(1.7)",
+		});
+
+		// 3. Parallax Effect (Simple)
+		const parallaxLayers = document.querySelectorAll(".parallax-layer");
+		window.addEventListener("scroll", () => {
+			const scrolled = window.scrollY;
+			parallaxLayers.forEach((layer) => {
+				const speed = parseFloat(
+					(layer as HTMLElement).dataset.speed || "0.2",
+				);
+				gsap.to(layer, {
+					y: scrolled * speed,
+					duration: 0.5,
+					ease: "power1.out",
+				});
+			});
+		});
+	});
+</script>

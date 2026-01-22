@@ -1,0 +1,65 @@
+---
+import { ViewTransitions } from "astro:transitions";
+import SkyBackground from "../components/ui/SkyBackground.astro";
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="description" content="Astro description" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		<!-- Google Fonts: M PLUS Rounded 1c -->
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<ViewTransitions />
+	</head>
+	<body class="font-sans text-gray-800 overflow-x-hidden">
+		<SkyBackground />
+		<slot />
+	</body>
+</html>
+<style is:global>
+	:root {
+		--accent: 136, 58, 234;
+		--accent-light: 224, 204, 250;
+		--accent-dark: 49, 10, 101;
+	}
+	/* Custom Scrollbar for cute feel */
+	::-webkit-scrollbar {
+		width: 12px;
+	}
+	::-webkit-scrollbar-track {
+		background: #f7f9f9;
+	}
+	::-webkit-scrollbar-thumb {
+		background-color: #ff6b6b;
+		border-radius: 20px;
+		border: 3px solid #f7f9f9;
+	}
+	@keyframes float {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(-20px);
+		}
+	}
+	.animate-float {
+		animation: float 6s ease-in-out infinite;
+	}
+</style>

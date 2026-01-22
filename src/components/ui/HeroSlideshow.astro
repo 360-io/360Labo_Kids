@@ -1,0 +1,107 @@
+---
+const images = [
+    {
+        src: "https://placehold.co/600x500/FF6B6B/FFFFFF/png?text=Coding+Fun",
+        alt: "Coding",
+        shape: "58% 42% 48% 52% / 46% 56% 44% 54%",
+    },
+    {
+        src: "https://placehold.co/600x500/4ECDC4/FFFFFF/png?text=Robot+Tech",
+        alt: "Robot",
+        shape: "36% 64% 55% 45% / 54% 33% 67% 46%",
+    },
+    {
+        src: "https://placehold.co/600x500/FFE66D/2D3436/png?text=Game+Create",
+        alt: "Game",
+        shape: "46% 54% 55% 45% / 37% 33% 67% 63%",
+    },
+    {
+        src: "https://placehold.co/600x500/00B4D8/FFFFFF/png?text=Creative+Art",
+        alt: "Art",
+        shape: "64% 36% 45% 55% / 46% 67% 33% 54%",
+    },
+    {
+        src: "https://placehold.co/600x500/9775FA/FFFFFF/png?text=Future+Skill",
+        alt: "Future",
+        shape: "52% 48% 39% 61% / 64% 44% 56% 36%",
+    },
+];
+---
+
+<div
+    class="relative w-[300px] h-[300px] sm:w-[400px] sm:h-[400px] md:w-[500px] md:h-[400px] mx-auto slideshow-container"
+>
+    {
+        images.map((img, index) => (
+            <div
+                class="absolute inset-0 w-full h-full opacity-0 slide-item bg-white/10 backdrop-blur-sm shadow-xl overflow-hidden border-4 border-white/20"
+                style={{
+                    borderRadius: img.shape,
+                    zIndex: images.length - index,
+                }}
+            >
+                <img
+                    src={img.src}
+                    alt={img.alt}
+                    class="w-full h-full object-cover"
+                />
+            </div>
+        ))
+    }
+</div>
+
+<script>
+    import { gsap } from "gsap";
+
+    document.addEventListener("astro:page-load", () => {
+        const slides = document.querySelectorAll(".slide-item");
+        if (!slides.length) return;
+
+        // Set initial state
+        gsap.set(slides, { opacity: 0, scale: 0.9 });
+        gsap.set(slides[0], { opacity: 1, scale: 1 });
+
+        let currentIndex = 0;
+
+        function nextSlide() {
+            const current = slides[currentIndex];
+            const nextIndex = (currentIndex + 1) % slides.length;
+            const next = slides[nextIndex];
+
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    currentIndex = nextIndex;
+                    gsap.delayedCall(3, nextSlide); // Wait 3 seconds before next transition
+                },
+            });
+
+            tl.to(current, {
+                opacity: 0,
+                scale: 0.95,
+                duration: 1.5,
+                ease: "power2.inOut",
+            }).to(
+                next,
+                {
+                    opacity: 1,
+                    scale: 1,
+                    duration: 1.5,
+                    ease: "power2.inOut",
+                },
+                "<",
+            ); // Run at same time
+        }
+
+        // Start loop after initial delay
+        gsap.delayedCall(3, nextSlide);
+
+        // Also add the floating animation to the entire container
+        gsap.to(".slideshow-container", {
+            y: -20,
+            duration: 6,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+        });
+    });
+</script>

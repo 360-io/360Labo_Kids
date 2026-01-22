@@ -1,0 +1,99 @@
+---
+import type { LucideIcon } from "lucide-react";
+
+interface Props {
+    title: string;
+    icon: LucideIcon;
+    color: string;
+    href?: string;
+    class?: string;
+    delay?: number;
+}
+
+const {
+    title,
+    icon: Icon,
+    color,
+    href = "#",
+    class: className,
+    delay = 0,
+} = Astro.props;
+
+// Random-ish blob shapes for variety
+const blobs = [
+    "border-radius: 58% 42% 48% 52% / 46% 56% 44% 54%",
+    "border-radius: 46% 54% 55% 45% / 37% 33% 67% 63%",
+    "border-radius: 36% 64% 55% 45% / 54% 33% 67% 46%",
+    "border-radius: 64% 36% 45% 55% / 46% 67% 33% 54%",
+];
+
+// Pick a shape deterministically based on title length or simple hash to avoid mismatch,
+// or just use CSS nth-child if we want perfect stability. For now, picking a safe default.
+// Ideally, we'd pass this as a prop or calculate it, but simplified for now.
+const styles = {};
+---
+
+<a
+    href={href}
+    class={`category-item group flex flex-col items-center gap-4 p-4 text-center transition-transform duration-300 hover:-translate-y-2 ${className}`}
+    data-delay={delay}
+>
+    <div
+        class={`w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center text-white transition-transform duration-500 ease-out group-hover:rotate-6 group-hover:scale-110`}
+        style={{
+            backgroundColor: color,
+            borderRadius: "42% 58% 48% 52% / 56% 46% 54% 44%",
+        }}
+    >
+        <Icon size={48} strokeWidth={2} />
+    </div>
+    <span
+        class="font-bold text-gray-700 text-sm sm:text-base md:text-lg group-hover:text-primary transition-colors"
+    >
+        {title}
+    </span>
+</a>
+
+<style>
+    /* Add slight organic variation via CSS to avoid inline styles per element if desired, 
+       but inline works well for specific color control. */
+    .category-item:nth-child(1) div {
+        border-radius: 58% 42% 48% 52% / 46% 56% 44% 54% !important;
+    }
+    .category-item:nth-child(2) div {
+        border-radius: 46% 54% 55% 45% / 37% 33% 67% 63% !important;
+    }
+    .category-item:nth-child(3) div {
+        border-radius: 36% 64% 55% 45% / 54% 33% 67% 46% !important;
+    }
+    .category-item:nth-child(4) div {
+        border-radius: 64% 36% 45% 55% / 46% 67% 33% 54% !important;
+    }
+    .category-item:nth-child(5) div {
+        border-radius: 52% 48% 39% 61% / 64% 44% 56% 36% !important;
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+
+    document.addEventListener("astro:page-load", () => {
+        const floaters = document.querySelectorAll(".category-item div");
+
+        floaters.forEach((el) => {
+            // Randomize slightly for organic feel
+            const randomY = 6 + Math.random() * 4;
+            const randomDuration = 2 + Math.random() * 1.5;
+            const randomDelay = Math.random() * 2;
+
+            gsap.to(el, {
+                y: -randomY,
+                duration: randomDuration,
+                delay: randomDelay,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut",
+            });
+        });
+    });
+</script>

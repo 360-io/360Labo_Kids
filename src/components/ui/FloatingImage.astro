@@ -1,0 +1,46 @@
+---
+interface Props {
+    src: string;
+    alt: string;
+    delay?: number; // Delay in seconds
+    duration?: number; // Duration of one cycle
+    class?: string;
+}
+
+const { src, alt, delay = 0, duration = 3, class: className } = Astro.props;
+---
+
+<div
+    class={`floating-wrapper ${className}`}
+    data-delay={delay}
+    data-duration={duration}
+>
+    <img src={src} alt={alt} class="w-full h-auto" />
+</div>
+
+<script>
+    import { gsap } from "gsap";
+
+    document.addEventListener("astro:page-load", () => {
+        const floaters = document.querySelectorAll(".floating-wrapper");
+
+        floaters.forEach((el) => {
+            const dataDelay = (el as HTMLElement).dataset.delay;
+            const dataDuration = (el as HTMLElement).dataset.duration;
+
+            const baseDuration = dataDuration ? parseFloat(dataDuration) : 2.5;
+            const baseDelay = dataDelay ? parseFloat(dataDelay) : 0;
+
+            const randomY = 15 + Math.random() * 5;
+
+            gsap.to(el, {
+                y: -randomY,
+                duration: baseDuration,
+                delay: baseDelay,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut",
+            });
+        });
+    });
+</script>
